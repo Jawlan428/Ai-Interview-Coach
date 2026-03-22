@@ -12,8 +12,14 @@ export default {
         "2xl": "1400px",
       },
     },
-    extend: {
+      fontFamily: {
+        display: ['DM Serif Display', 'serif'],
+        body: ['DM Sans', 'sans-serif'],
+      },
+      extend: {
       colors: {
+        "surface-warm": "hsl(var(--surface-warm))",
+        "surface-cool": "hsl(var(--surface-cool))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
