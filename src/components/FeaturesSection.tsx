@@ -1,35 +1,35 @@
-import { Brain, MessageSquare, Layers, BarChart3, Zap, Target } from "lucide-react";
+import { BarChart3, Brain, Layers, MessageSquare, Target, Zap } from "lucide-react";
 
 const features = [
   {
     icon: Brain,
-    title: "AI Flashcard Generation",
-    description: "Paste your notes and get perfectly structured flashcards in seconds. Spaced repetition built in.",
+    title: "Question Generation",
+    description: "Create interview questions for a topic, category, difficulty, and role level in seconds.",
   },
   {
     icon: MessageSquare,
-    title: "AI Study Chat",
-    description: "Ask questions, get explanations, and dive deeper into any topic with your personal AI tutor.",
+    title: "Answer Coaching",
+    description: "Submit your answer and get strengths, weaknesses, missing points, and a better version.",
   },
   {
     icon: Target,
-    title: "Adaptive Quizzes",
-    description: "Quizzes that adjust to your knowledge gaps. Focus on what you don't know yet.",
+    title: "Score Out Of 100",
+    description: "See a clear score so every practice round has a measurable signal.",
   },
   {
     icon: Layers,
-    title: "Organized Decks",
-    description: "Keep your subjects tidy with decks, tags, and smart folders. Find anything instantly.",
+    title: "Role-Level Practice",
+    description: "Tune prompts for intern, junior, mid-level, senior, or lead interviews.",
   },
   {
     icon: BarChart3,
-    title: "Progress Tracking",
-    description: "See your retention curves, study streaks, and weak spots at a glance.",
+    title: "Gap Analysis",
+    description: "Find the concepts your answer missed before the real interview does.",
   },
   {
     icon: Zap,
-    title: "Lightning Reviews",
-    description: "Quick 5-minute review sessions that fit between classes or during commutes.",
+    title: "Follow-Up Questions",
+    description: "Practice the next question an interviewer would naturally ask.",
   },
 ];
 
@@ -39,10 +39,10 @@ const FeaturesSection = () => {
       <div className="container mx-auto px-6">
         <div className="max-w-2xl mx-auto text-center mb-20">
           <h2 className="text-4xl sm:text-5xl font-display tracking-tight mb-6 animate-reveal-up">
-            Everything you need to ace it
+            Everything you need to interview better
           </h2>
           <p className="text-lg text-muted-foreground animate-reveal-up" style={{ animationDelay: "80ms" }}>
-            Built around how your brain actually learns — not how textbooks think it should.
+            Built around realistic practice, specific feedback, and fast iteration.
           </p>
         </div>
 

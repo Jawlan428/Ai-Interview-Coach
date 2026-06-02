@@ -1,21 +1,29 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
-import { Layers, MessageSquare, Target, Plus, BookOpen } from "lucide-react";
+import { BrainCircuit, Layers, MessageSquare, Target, Plus, BookOpen } from "lucide-react";
 import FlashcardsView from "@/components/study/FlashcardsView";
 import QuizView from "@/components/study/QuizView";
 import ChatView from "@/components/study/ChatView";
+import WeakQuestionsView from "@/components/study/WeakQuestionsView";
 
-type Tab = "flashcards" | "quiz" | "chat";
+type Tab = "flashcards" | "quiz" | "chat" | "review";
 
 const tabs: { id: Tab; label: string; icon: typeof Layers }[] = [
   { id: "flashcards", label: "Flashcards", icon: Layers },
   { id: "quiz", label: "Quiz", icon: Target },
   { id: "chat", label: "AI Tutor", icon: MessageSquare },
+  { id: "review", label: "Weak Questions", icon: BrainCircuit },
 ];
 
 const Study = () => {
-  const [activeTab, setActiveTab] = useState<Tab>("chat");
+  const [searchParams] = useSearchParams();
+  const initialTab = useMemo(() => {
+    const tab = searchParams.get("tab");
+    return tabs.some((item) => item.id === tab) ? (tab as Tab) : "chat";
+  }, [searchParams]);
+  const [activeTab, setActiveTab] = useState<Tab>(initialTab);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -27,8 +35,8 @@ const Study = () => {
               <BookOpen className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-display">StudyMind</h1>
-              <p className="text-sm text-muted-foreground">Your AI tutor for any subject</p>
+              <h1 className="text-2xl font-display">AI Interview Coach</h1>
+              <p className="text-sm text-muted-foreground">Study tools are still available here</p>
             </div>
           </div>
           <Button variant="outline" size="default">
@@ -37,7 +45,7 @@ const Study = () => {
           </Button>
         </div>
 
-        <div className="flex gap-1 bg-muted rounded-xl p-1 mb-8 w-fit">
+        <div className="mb-8 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:flex sm:w-fit">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -57,6 +65,7 @@ const Study = () => {
         {activeTab === "flashcards" && <FlashcardsView />}
         {activeTab === "quiz" && <QuizView />}
         {activeTab === "chat" && <ChatView />}
+        {activeTab === "review" && <WeakQuestionsView />}
       </div>
     </div>
   );

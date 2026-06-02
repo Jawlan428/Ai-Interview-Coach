@@ -12,7 +12,7 @@ const Index = () => {
       <CTASection />
       <footer className="border-t border-border py-8">
         <div className="container mx-auto px-6 text-center text-sm text-muted-foreground">
-          © 2026 StudyMind. Learn smarter every day.
+          (c) 2026 AI Interview Coach. Practice smarter every day.
         </div>
       </footer>
     </div>

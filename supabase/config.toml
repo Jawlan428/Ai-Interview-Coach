@@ -1,1 +1,4 @@
-project_id = "nbmfhzptkxsueximdsiw"
+project_id = "jtjpokztwoxzooqjzqdg"
+
+[functions.ai-interview]
+verify_jwt = false

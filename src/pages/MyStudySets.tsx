@@ -4,40 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { BookOpen, BrainCircuit, Clock3, Layers, Plus, Sparkles, Target } from "lucide-react";
-
-const studySets = [
-  {
-    id: "software-architecture",
-    title: "Software Architecture: Design Patterns",
-    subject: "Architecture",
-    cards: 36,
-    quizzes: 4,
-    progress: 72,
-    lastStudied: "Today",
-    accent: "bg-primary/10 text-primary",
-  },
-  {
-    id: "data-structures",
-    title: "Data Structures: Trees & Graphs",
-    subject: "Algorithms",
-    cards: 22,
-    quizzes: 3,
-    progress: 48,
-    lastStudied: "Yesterday",
-    accent: "bg-accent/15 text-accent",
-  },
-  {
-    id: "web-apis",
-    title: "Web APIs: REST & Authentication",
-    subject: "Backend",
-    cards: 16,
-    quizzes: 2,
-    progress: 28,
-    lastStudied: "3 days ago",
-    accent: "bg-secondary text-secondary-foreground",
-  },
-];
+import { defaultStudyIcon as BookOpen, progressSummary, progressTrend, studySets } from "@/lib/study-progress";
+import { BrainCircuit, Clock3, Flame, Layers, Plus, Sparkles, Target, Timer, TrendingUp } from "lucide-react";
 
 const MyStudySets = () => {
   const navigate = useNavigate();
@@ -64,16 +32,87 @@ const MyStudySets = () => {
 
         <section className="mb-7 grid grid-cols-3 gap-3">
           <div className="rounded-lg border bg-card p-3">
-            <div className="text-xl font-bold">{studySets.length}</div>
+            <div className="text-xl font-bold">{progressSummary.sets}</div>
             <div className="text-xs text-muted-foreground">Sets</div>
           </div>
           <div className="rounded-lg border bg-card p-3">
-            <div className="text-xl font-bold">74</div>
+            <div className="text-xl font-bold">{progressSummary.cards}</div>
             <div className="text-xs text-muted-foreground">Cards</div>
           </div>
           <div className="rounded-lg border bg-card p-3">
-            <div className="text-xl font-bold">9</div>
+            <div className="text-xl font-bold">{progressSummary.quizzes}</div>
             <div className="text-xs text-muted-foreground">Quizzes</div>
+          </div>
+        </section>
+
+        <section className="mb-7 grid gap-3">
+          <div className="rounded-lg border bg-card p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold">Progress dashboard</h2>
+                <p className="text-xs text-muted-foreground">This week across all sets</p>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <TrendingUp className="h-5 w-5" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-md bg-muted/60 p-3">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Timer className="h-3.5 w-3.5" />
+                  Study time
+                </div>
+                <div className="mt-1 text-2xl font-bold">{progressSummary.minutesThisWeek}m</div>
+              </div>
+              <div className="rounded-md bg-muted/60 p-3">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Target className="h-3.5 w-3.5" />
+                  Accuracy
+                </div>
+                <div className="mt-1 text-2xl font-bold">{progressSummary.averageAccuracy}%</div>
+              </div>
+            </div>
+            <div className="mt-4">
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-medium">Overall progress</span>
+                <span className="text-muted-foreground">{progressSummary.averageProgress}%</span>
+              </div>
+              <Progress value={progressSummary.averageProgress} className="h-2" />
+            </div>
+            <div className="mt-4 flex h-20 items-end gap-2">
+              {progressTrend.map((item) => (
+                <div key={item.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                  <div
+                    className="w-full rounded-t bg-primary/70"
+                    style={{ height: `${Math.max(12, item.minutes * 1.45)}px` }}
+                    aria-label={`${item.day}: ${item.minutes} minutes`}
+                  />
+                  <span className="text-[10px] text-muted-foreground">{item.day}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg border bg-card p-3">
+              <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <Flame className="h-3.5 w-3.5 text-primary" />
+                Strongest
+              </div>
+              <div className="text-sm font-semibold leading-snug">{progressSummary.strongestSet.subject}</div>
+              <div className="text-xs text-muted-foreground">{progressSummary.strongestSet.accuracy}% accuracy</div>
+            </div>
+            <button
+              className="rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary/40"
+              onClick={() => navigate("/study?tab=review")}
+            >
+              <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <BrainCircuit className="h-3.5 w-3.5 text-primary" />
+                Needs review
+              </div>
+              <div className="text-sm font-semibold leading-snug">{progressSummary.weakQuestions} weak questions</div>
+              <div className="text-xs text-muted-foreground">Practice now</div>
+            </button>
           </div>
         </section>
 
@@ -126,9 +165,11 @@ const MyStudySets = () => {
                 </div>
 
                 <div className="mb-4">
-                  <div className="mb-2 flex items-center justify-between text-xs">
+                  <div className="mb-2 flex items-center justify-between gap-3 text-xs">
                     <span className="font-medium">Progress</span>
-                    <span className="text-muted-foreground">{set.progress}%</span>
+                    <span className="text-muted-foreground">
+                      {set.progress}% progress · {set.accuracy}% accuracy
+                    </span>
                   </div>
                   <Progress value={set.progress} className="h-2" />
                 </div>
