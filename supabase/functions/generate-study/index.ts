@@ -6,117 +6,111 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const GEMINI_MODEL = "gemini-2.0-flash";
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+const callGemini = async (systemPrompt: string, userPrompt: string, responseSchema: Record<string, unknown>) => {
+  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured");
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": GEMINI_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: "application/json",
+          responseSchema,
+        },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const text = await response.text();
+    console.error("Gemini error:", response.status, text);
+    throw new Error(`Gemini error ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("").trim();
+  if (!text) throw new Error("Empty response from Gemini");
+  return JSON.parse(text);
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const { topic, type } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+    if (!topic?.trim()) return jsonResponse({ error: "topic is required" }, 400);
 
-    const tools = type === "flashcards"
-      ? [{
-          type: "function",
-          function: {
-            name: "generate_flashcards",
-            description: "Generate study flashcards for a topic",
-            parameters: {
-              type: "object",
-              properties: {
-                cards: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      front: { type: "string", description: "Question or term" },
-                      back: { type: "string", description: "Answer or definition" },
-                    },
-                    required: ["front", "back"],
-                    additionalProperties: false,
-                  },
+    if (type === "flashcards") {
+      const result = await callGemini(
+        "You are an expert educator. Generate high-quality study flashcards. Each card must have a clear question or term on the front and a concise accurate answer on the back. Cover the most important concepts of the topic.",
+        `Generate 8 flashcards for this topic: ${topic}`,
+        {
+          type: "OBJECT",
+          properties: {
+            cards: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  front: { type: "STRING" },
+                  back: { type: "STRING" },
                 },
+                required: ["front", "back"],
               },
-              required: ["cards"],
-              additionalProperties: false,
             },
           },
-        }]
-      : [{
-          type: "function",
-          function: {
-            name: "generate_quiz",
-            description: "Generate quiz questions for a topic",
-            parameters: {
-              type: "object",
-              properties: {
-                questions: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      question: { type: "string" },
-                      options: { type: "array", items: { type: "string" }, description: "Exactly 4 options" },
-                      correct: { type: "number", description: "Index of correct option (0-3)" },
-                    },
-                    required: ["question", "options", "correct"],
-                    additionalProperties: false,
-                  },
+          required: ["cards"],
+        }
+      );
+      return jsonResponse({ cards: result.cards });
+    }
+
+    if (type === "quiz") {
+      const result = await callGemini(
+        "You are an expert educator. Generate multiple-choice quiz questions. Each question must have exactly 4 options and one correct answer. Make questions progressively harder. Ensure all answers are factually accurate.",
+        `Generate 5 quiz questions for this topic: ${topic}`,
+        {
+          type: "OBJECT",
+          properties: {
+            questions: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  question: { type: "STRING" },
+                  options: { type: "ARRAY", items: { type: "STRING" } },
+                  correct: { type: "NUMBER" },
                 },
+                required: ["question", "options", "correct"],
               },
-              required: ["questions"],
-              additionalProperties: false,
             },
           },
-        }];
-
-    const toolChoice = type === "flashcards"
-      ? { type: "function", function: { name: "generate_flashcards" } }
-      : { type: "function", function: { name: "generate_quiz" } };
-
-    const systemPrompt = type === "flashcards"
-      ? "You are an expert educator. Generate 6-8 high-quality flashcards for the given topic. Each card should have a clear question/term on the front and a concise, accurate answer on the back. Cover the most important concepts."
-      : "You are an expert educator. Generate 5 multiple-choice quiz questions for the given topic. Each question must have exactly 4 options with one correct answer. Make questions progressively harder. Ensure all answers are factually accurate.";
-
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: `Topic: ${topic}` },
-        ],
-        tools,
-        tool_choice: toolChoice,
-      }),
-    });
-
-    if (!response.ok) {
-      const status = response.status;
-      if (status === 429) return new Response(JSON.stringify({ error: "Rate limited. Try again shortly." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      if (status === 402) return new Response(JSON.stringify({ error: "AI credits exhausted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      const t = await response.text();
-      console.error("AI error:", status, t);
-      return new Response(JSON.stringify({ error: "AI service error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+          required: ["questions"],
+        }
+      );
+      return jsonResponse({ questions: result.questions });
     }
 
-    const data = await response.json();
-    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    if (!toolCall) {
-      return new Response(JSON.stringify({ error: "Failed to generate content" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    const result = JSON.parse(toolCall.function.arguments);
-    return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "type must be flashcards or quiz" }, 400);
   } catch (e) {
     console.error("generate-study error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
   }
 });

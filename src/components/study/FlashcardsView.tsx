@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, RotateCcw, Sparkles, Loader2 } from "lucide-react";
+import { useCountdown } from "@/hooks/use-countdown";
+import CountdownTimer from "@/components/CountdownTimer";
+
+const CARD_SECONDS = 15;
 
 type Card = { front: string; back: string };
 
@@ -67,13 +71,24 @@ const FlashcardsView = () => {
   const next = () => { setIndex((i) => Math.min(i + 1, cards.length - 1)); setFlipped(false); };
   const prev = () => { setIndex((i) => Math.max(i - 1, 0)); setFlipped(false); };
 
+  const { timeLeft, formatted, restart, reset } = useCountdown(CARD_SECONDS, () => setFlipped(true));
+
+  useEffect(() => {
+    if (cards.length > 0 && !flipped) restart(CARD_SECONDS);
+  }, [index, cards.length]);
+
+  useEffect(() => {
+    if (flipped) reset(CARD_SECONDS);
+  }, [flipped]);
+
   return (
     <div className="flex flex-col items-center gap-8 py-8">
-      <div className="flex items-center gap-4">
-        <span className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">{currentTopic}</span>
-        <span className="text-sm text-muted-foreground">
-          Card {index + 1} of {cards.length}
-        </span>
+      <div className="flex items-center justify-between w-full max-w-lg">
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">{currentTopic}</span>
+          <span className="text-sm text-muted-foreground">Card {index + 1} of {cards.length}</span>
+        </div>
+        {!flipped && <CountdownTimer timeLeft={timeLeft} total={CARD_SECONDS} formatted={formatted} />}
       </div>
 
       <button

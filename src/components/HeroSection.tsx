@@ -2,9 +2,12 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Brain, MessageSquareText, Sparkles } from "lucide-react";
 import heroPattern from "@/assets/hero-pattern.png";
+import { useLanguage } from "@/contexts/language-context";
 
 const HeroSection = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { hero } = t;
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden">
@@ -14,41 +17,36 @@ const HeroSection = () => {
         <div className="space-y-8">
           <div className="animate-reveal-up inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
             <Sparkles className="w-4 h-4" />
-            AI-powered interview practice
+            {hero.badge}
           </div>
 
           <h1
             className="animate-reveal-up text-5xl sm:text-6xl lg:text-7xl font-display tracking-tight leading-[1.05]"
             style={{ animationDelay: "80ms" }}
           >
-            AI Interview
-            <br />
-            Coach
+            {hero.title.split("\n").map((line, i) => (
+              <span key={i}>{line}{i === 0 && <br />}</span>
+            ))}
           </h1>
 
           <p
             className="animate-reveal-up max-w-lg text-lg text-muted-foreground leading-relaxed"
             style={{ animationDelay: "160ms" }}
           >
-            Practice realistic interview questions, answer in your own words, and get structured AI feedback that helps
-            you improve faster.
+            {hero.description}
           </p>
 
           <div className="animate-reveal-up flex flex-wrap gap-4" style={{ animationDelay: "240ms" }}>
             <Button variant="hero" size="xl" onClick={() => navigate("/interviews")}>
-              Start practicing
+              {hero.startPracticing}
             </Button>
             <Button variant="hero-outline" size="xl" onClick={() => navigate("/interviews")}>
-              Try interview mode
+              {hero.tryInterviewMode}
             </Button>
           </div>
 
           <div className="animate-reveal-up flex gap-8 pt-4" style={{ animationDelay: "320ms" }}>
-            {[
-              { value: "Role", label: "Level tuning" },
-              { value: "100", label: "Point scoring" },
-              { value: "AI", label: "Follow-up questions" },
-            ].map((stat) => (
+            {[hero.stats.role, hero.stats.score, hero.stats.ai].map((stat) => (
               <div key={stat.label}>
                 <div className="text-2xl font-bold text-foreground">{stat.value}</div>
                 <div className="text-sm text-muted-foreground">{stat.label}</div>
@@ -73,8 +71,8 @@ const HeroSection = () => {
                   <Brain className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Answer scored</div>
-                  <div className="text-xs text-muted-foreground">82/100 with next steps</div>
+                  <div className="text-sm font-semibold">{hero.floatingAnswerScored}</div>
+                  <div className="text-xs text-muted-foreground">{hero.floatingAnswerScoredSub}</div>
                 </div>
               </div>
             </div>
@@ -87,8 +85,8 @@ const HeroSection = () => {
                   <MessageSquareText className="w-5 h-5 text-accent" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold">Frontend interview</div>
-                  <div className="text-xs text-muted-foreground">Follow-up ready</div>
+                  <div className="text-sm font-semibold">{hero.floatingFollowUp}</div>
+                  <div className="text-xs text-muted-foreground">{hero.floatingFollowUpSub}</div>
                 </div>
               </div>
             </div>

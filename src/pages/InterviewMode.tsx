@@ -8,6 +8,19 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { interviewQuestions } from "@/lib/study-progress";
+import { useVoiceInput } from "@/hooks/use-voice-input";
+import { useLanguage } from "@/contexts/language-context";
+import { useCountdown } from "@/hooks/use-countdown";
+import CountdownTimer from "@/components/CountdownTimer";
+
+const INTERVIEW_SECONDS = 120;
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertCircle,
   BrainCircuit,
@@ -15,6 +28,8 @@ import {
   Lightbulb,
   Loader2,
   MessageSquareText,
+  Mic,
+  MicOff,
   RotateCcw,
   Sparkles,
   Target,
@@ -89,6 +104,20 @@ const InterviewMode = () => {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [notice, setNotice] = useState("");
 
+  const { t } = useLanguage();
+  const iv = t.interview;
+
+  const { timeLeft, formatted, restart: restartTimer } = useCountdown(INTERVIEW_SECONDS, () => {
+    if (userAnswer.trim().length >= 20 && !isEvaluating) evaluateAnswer();
+  });
+
+  const { isListening, isSupported: voiceSupported, error: voiceError, start: startVoice, stop: stopVoice } = useVoiceInput(
+    (transcript) => {
+      setUserAnswer(transcript);
+      setFeedback(null);
+    }
+  );
+
   const fallbackStaticQuestion = useMemo(
     () =>
       interviewQuestions.find((question) => question.category.toLowerCase() === category.toLowerCase()) ??
@@ -126,6 +155,7 @@ const InterviewMode = () => {
         hint: typeof data?.hint === "string" ? data.hint : "",
         source: "ai",
       });
+      restartTimer(INTERVIEW_SECONDS);
     } catch (error) {
       setGeneratedQuestion(fallbackQuestionFor(category));
       setNotice(
@@ -210,13 +240,10 @@ const InterviewMode = () => {
         <div className="mb-7">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             <Sparkles className="h-3.5 w-3.5" />
-            AI Interview Coach
+            {iv.badge}
           </div>
-          <h1 className="text-3xl font-display leading-tight">Practice interviews with AI feedback</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Generate role-specific interview questions, answer in your own words, and get focused coaching on what to
-            improve next.
-          </p>
+          <h1 className="text-3xl font-display leading-tight">{iv.title}</h1>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">{iv.description}</p>
         </div>
 
         {notice && (
@@ -242,68 +269,56 @@ const InterviewMode = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="interview-category">
-                  Category
-                </label>
-                <select
-                  id="interview-category"
-                  value={category}
-                  onChange={(event) => setCategory(event.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  {categoryOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                <label className="text-sm font-medium">{iv.category}</label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categoryOptions.map((option) => (
+                      <SelectItem key={option} value={option}>{option}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium" htmlFor="interview-difficulty">
-                  Difficulty
-                </label>
-                <select
-                  id="interview-difficulty"
-                  value={difficulty}
-                  onChange={(event) => setDifficulty(event.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  {difficultyOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                <label className="text-sm font-medium">{iv.difficulty}</label>
+                <Select value={difficulty} onValueChange={setDifficulty}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {difficultyOptions.map((option) => (
+                      <SelectItem key={option} value={option}>{option}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2 sm:col-span-2">
-                <label className="text-sm font-medium" htmlFor="interview-role-level">
-                  Role level
-                </label>
-                <select
-                  id="interview-role-level"
-                  value={roleLevel}
-                  onChange={(event) => setRoleLevel(event.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  {roleLevelOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                <label className="text-sm font-medium">{iv.roleLevel}</label>
+                <Select value={roleLevel} onValueChange={setRoleLevel}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {roleLevelOptions.map((option) => (
+                      <SelectItem key={option} value={option}>{option}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <Button variant="outline" onClick={resetPractice} disabled={isGenerating || isEvaluating}>
                 <RotateCcw className="mr-2 h-4 w-4" />
-                Reset
+                {iv.reset}
               </Button>
               <Button onClick={generateQuestion} disabled={!topic.trim() || isGenerating || isEvaluating}>
                 {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
-                Generate
+                {iv.generate}
               </Button>
             </div>
           </CardContent>
@@ -323,7 +338,10 @@ const InterviewMode = () => {
                     <span className="text-xs text-muted-foreground">{roleLevel}</span>
                     {generatedQuestion.source === "fallback" && <Badge variant="outline">Fallback</Badge>}
                   </div>
-                  <h2 className="text-lg font-semibold leading-snug">{generatedQuestion.question}</h2>
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="text-lg font-semibold leading-snug">{generatedQuestion.question}</h2>
+                    {!feedback && <CountdownTimer timeLeft={timeLeft} total={INTERVIEW_SECONDS} formatted={formatted} />}
+                  </div>
                   {generatedQuestion.hint && (
                     <p className="mt-2 text-sm text-muted-foreground">
                       <span className="font-medium text-foreground">Hint:</span> {generatedQuestion.hint}
@@ -332,23 +350,54 @@ const InterviewMode = () => {
                 </div>
               </div>
 
-              <Textarea
-                value={userAnswer}
-                onChange={(event) => {
-                  setUserAnswer(event.target.value);
-                  setFeedback(null);
-                }}
-                placeholder="Type your interview answer here..."
-                className="min-h-40 resize-none"
-              />
+              <div className="relative">
+                <Textarea
+                  value={userAnswer}
+                  onChange={(event) => {
+                    setUserAnswer(event.target.value);
+                    setFeedback(null);
+                  }}
+                  placeholder={isListening ? iv.listening : iv.typeAnswer}
+                  className={`min-h-40 resize-none pr-12 ${isListening ? "border-red-400 ring-2 ring-red-300" : ""}`}
+                />
+                {voiceSupported && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className={`absolute right-2 top-2 h-8 w-8 ${isListening ? "text-red-500 hover:text-red-600" : "text-muted-foreground hover:text-foreground"}`}
+                    onClick={() => isListening ? stopVoice() : startVoice(userAnswer)}
+                    title={isListening ? "Stop recording" : "Speak your answer"}
+                  >
+                    {isListening ? (
+                      <MicOff className="h-4 w-4 animate-pulse" />
+                    ) : (
+                      <Mic className="h-4 w-4" />
+                    )}
+                  </Button>
+                )}
+              </div>
+
+              {isListening && (
+                <div className="flex items-center gap-2 text-xs text-red-500 font-medium">
+                  <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                  {iv.recordingStop}
+                </div>
+              )}
+              {voiceError && (
+                <div className="flex items-center gap-2 text-xs text-amber-600 font-medium">
+                  <AlertCircle className="h-3 w-3" />
+                  {voiceError}
+                </div>
+              )}
 
               <Button
-                className="mt-4 w-full"
+                className="mt-2 w-full"
                 onClick={evaluateAnswer}
-                disabled={userAnswer.trim().length < 20 || isEvaluating || isGenerating}
+                disabled={userAnswer.trim().length < 20 || isEvaluating || isGenerating || isListening}
               >
                 {isEvaluating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Target className="mr-2 h-4 w-4" />}
-                Evaluate Answer
+                {iv.evaluateAnswer}
               </Button>
             </CardContent>
           </Card>
@@ -359,29 +408,29 @@ const InterviewMode = () => {
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold">Interview feedback</h2>
-                  {feedback.source === "fallback" && <Badge variant="outline">Fallback</Badge>}
+                  <h2 className="text-sm font-semibold">{iv.feedback.title}</h2>
+                  {feedback.source === "fallback" && <Badge variant="outline">{iv.fallbackBadge}</Badge>}
                 </div>
-                <p className="text-xs text-muted-foreground">Based on clarity, completeness, and role fit.</p>
+                <p className="text-xs text-muted-foreground">{iv.feedback.subtitle}</p>
               </div>
               <div className="text-3xl font-bold text-primary">{feedback.score}</div>
             </div>
             <Progress value={feedback.score} className="mb-5 h-2" />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <FeedbackList icon={CheckCircle2} title="Strengths" items={feedback.strengths} empty="Clear starting point." />
-              <FeedbackList icon={AlertCircle} title="Weaknesses" items={feedback.weaknesses} empty="No major weaknesses called out." />
-              <FeedbackList icon={Lightbulb} title="Missing points" items={feedback.missingPoints} empty="No major gaps." />
+              <FeedbackList icon={CheckCircle2} title={iv.feedback.strengths} items={feedback.strengths} empty={iv.feedback.noStrengths} />
+              <FeedbackList icon={AlertCircle} title={iv.feedback.weaknesses} items={feedback.weaknesses} empty={iv.feedback.noWeaknesses} />
+              <FeedbackList icon={Lightbulb} title={iv.feedback.missingPoints} items={feedback.missingPoints} empty={iv.feedback.noMissing} />
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 sm:col-span-2">
-                <div className="mb-2 text-xs font-semibold uppercase text-primary">Improved answer</div>
+                <div className="mb-2 text-xs font-semibold uppercase text-primary">{iv.feedback.improvedAnswer}</div>
                 <p className="text-sm leading-relaxed">{feedback.improvedAnswer || fallbackStaticQuestion.answer}</p>
               </div>
               {feedback.followUpQuestion && (
                 <div className="rounded-lg border p-4 sm:col-span-2">
-                  <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Follow-up question</div>
+                  <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{iv.feedback.followUpQuestion}</div>
                   <p className="mb-4 text-sm font-medium leading-relaxed">{feedback.followUpQuestion}</p>
                   <Button variant="outline" onClick={startFollowUp}>
-                    Practice follow-up
+                    {iv.feedback.practiceFollowUp}
                   </Button>
                 </div>
               )}

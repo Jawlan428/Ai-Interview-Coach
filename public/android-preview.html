@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Android Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: -apple-system, sans-serif;
+    }
+
+    .device {
+      position: relative;
+      width: 360px;
+      height: 800px;
+      background: #e8e8e8;
+      border-radius: 40px;
+      box-shadow:
+        0 0 0 2px #d0d0d0,
+        0 0 0 5px #e8e8e8,
+        0 0 0 7px #c0c0c0,
+        0 40px 80px rgba(0,0,0,0.15);
+      padding: 12px;
+    }
+
+    .device::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 120px;
+      width: 4px;
+      height: 30px;
+      background: #c0c0c0;
+      border-radius: 2px 0 0 2px;
+      box-shadow: 0 45px 0 #c0c0c0;
+    }
+
+    .device::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 150px;
+      width: 4px;
+      height: 50px;
+      background: #c0c0c0;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #fff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 28px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      flex-shrink: 0;
+      z-index: 10;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+
+    .status-time {
+      color: #111;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      color: #111;
+      font-size: 10px;
+    }
+
+    .camera {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      background: #111;
+      border-radius: 50%;
+      z-index: 20;
+      border: 1px solid #222;
+    }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      margin-top: -28px;
+    }
+
+    .nav-bar {
+      height: 28px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-shrink: 0;
+    }
+
+    .nav-bar span {
+      color: #555;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .label {
+      color: #999;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="device">
+      <div class="screen">
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <span>▲ WiFi 🔋</span>
+          </div>
+        </div>
+        <div class="camera"></div>
+        <iframe src="http://localhost:8080" title="App Preview"></iframe>
+        <div class="nav-bar">
+          <span>◀</span>
+          <span>⬤</span>
+          <span>▮▮</span>
+        </div>
+      </div>
+    </div>
+    <p class="label">Android · 360 × 800</p>
+  </div>
+</body>
+</html>

@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Target, Check, X, Sparkles, Loader2 } from "lucide-react";
+import { useCountdown } from "@/hooks/use-countdown";
+import CountdownTimer from "@/components/CountdownTimer";
+
+const QUIZ_SECONDS = 30;
 
 type Question = { question: string; options: string[]; correct: number };
 
@@ -76,12 +80,6 @@ const QuizView = () => {
     );
   }
 
-  const handleSelect = (idx: number) => {
-    if (selected !== null) return;
-    setSelected(idx);
-    if (idx === questions[current].correct) setScore((s) => s + 1);
-  };
-
   const nextQ = () => {
     if (current < questions.length - 1) {
       setCurrent((c) => c + 1);
@@ -89,6 +87,20 @@ const QuizView = () => {
     } else {
       setFinished(true);
     }
+  };
+
+  const { timeLeft, formatted, restart } = useCountdown(QUIZ_SECONDS, () => {
+    if (selected === null) nextQ();
+  });
+
+  useEffect(() => {
+    if (questions.length > 0 && !finished) restart(QUIZ_SECONDS);
+  }, [current, questions.length, finished]);
+
+  const handleSelect = (idx: number) => {
+    if (selected !== null) return;
+    setSelected(idx);
+    if (idx === questions[current].correct) setScore((s) => s + 1);
   };
 
   if (finished) {
@@ -123,7 +135,10 @@ const QuizView = () => {
           <span className="font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">{currentTopic}</span>
           <span>Q{current + 1}/{questions.length}</span>
         </div>
-        <span>Score: {score}</span>
+        <div className="flex items-center gap-3">
+          <span>Score: {score}</span>
+          <CountdownTimer timeLeft={timeLeft} total={QUIZ_SECONDS} formatted={formatted} />
+        </div>
       </div>
 
       <h3 className="text-xl font-display leading-snug">{q.question}</h3>
