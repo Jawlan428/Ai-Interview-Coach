@@ -1,0 +1,29 @@
+{
+  "name": "AI Interview Coach",
+  "short_name": "AI Study",
+  "description": "Practice interviews with AI-generated questions and structured feedback.",
+  "start_url": "/Ai-Interview-Coach/",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#2d7668",
+  "icons": [
+    {
+      "src": "/Ai-Interview-Coach/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Ai-Interview-Coach/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Ai-Interview-Coach/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
